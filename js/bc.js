@@ -31,57 +31,7 @@ const polygonCoordinates = [
     [-48.596667, -20.576667]
 ];
 
-// polígono TMA Uberlândia
-const polygonUberlandiaCoordinates = [
-    [-48.524167, -19.376111],
-    [-48.092778, -19.312778],
-    [-47.148889, -19.155556],
-    [-47.697222, -18.431667],
-    [-47.890278, -18.286389],
-    [-48.127778, -18.213333],
-    [-48.152778, -18.210556],
-    [-48.248056, -18.207778],
-    [-48.341944, -18.219722],
-    [-48.461389, -18.247778],
-    [-48.848889, -18.576667],
-    [-48.919722, -18.954167],
-    [-48.906111, -19.425000],
-    [-48.524167, -19.376111]
-];
-
-// polígono TMA Academia
-const polygonAcademiaCoordinates = [
-    [-47.726667, -23.067222],
-    [-48.861111, -22.726111],
-    [-48.710556, -22.587500],
-    [-48.683333, -22.550833],
-    [-48.641944, -22.480000],
-    [-48.548611, -22.211389],
-    [-48.658611, -22.083056],
-    [-48.900000, -21.989444],
-    [-49.733611, -21.663611],
-    [-49.093889, -21.061389],
-    [-48.935278, -20.910000],
-    [-48.596667, -20.582222],
-    [-48.028056, -20.553611],
-    [-47.856111, -20.543611],
-    [-47.382500, -20.950278],
-    [-47.026944, -21.321667],
-    [-46.975278, -21.521667],
-    [-46.907222, -21.891389],
-    [-46.775278, -22.375833],
-    [-46.754722, -22.506389],
-    [-46.755000, -22.686667],
-    [-46.985278, -22.961389],
-    [-47.440833, -23.146667],
-    [-47.701667, -23.204722],
-    [-47.812500, -23.276389],
-    [-47.726667, -23.067222]
-];
-
 const polygon = turf.polygon([polygonCoordinates]);
-const polygonUberlandia = turf.polygon([polygonUberlandiaCoordinates]);
-const polygonAcademia = turf.polygon([polygonAcademiaCoordinates]);
 
 window.aircraftMap = null;
 window.aeronavesExibidas = [];
@@ -193,8 +143,6 @@ function abrirMapaAeronave(aircraft) {
         }).addTo(window.aircraftMap);
 
         const polygonLatLng = polygonCoordinates.map(c => [c[1], c[0]]);
-        const polygonUberlandiaLatLng = polygonUberlandiaCoordinates.map(c => [c[1], c[0]]);
-        const polygonAcademiaLatLng = polygonAcademiaCoordinates.map(c => [c[1], c[0]]);
 
         L.polygon(polygonLatLng, {
             color: 'gray',
@@ -202,22 +150,6 @@ function abrirMapaAeronave(aircraft) {
             fillOpacity: 0.5,
             weight: 0.5,
             interactive: false // Desativa interações de mouse e mantém a mãozinha de arrastar o mapa
-        }).addTo(window.aircraftMap);
-
-        L.polygon(polygonUberlandiaLatLng, {
-            color: 'gray',
-            fillColor: 'lightgray',
-            fillOpacity: 0.5,
-            weight: 0.5,
-            interactive: false
-        }).addTo(window.aircraftMap);
-
-        L.polygon(polygonAcademiaLatLng, {
-            color: 'gray',
-            fillColor: 'lightgray',
-            fillOpacity: 0.5,
-            weight: 0.5,
-            interactive: false
         }).addTo(window.aircraftMap);
     }
 
