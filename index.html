@@ -520,44 +520,26 @@ document.addEventListener('DOMContentLoaded', verificarPeriodoSBUL);
 <script>
 var apiKey = "welgZua24vqAod3zlxzJ9DfBz57evfVQore1f7aL";
 var urlMetarSbur = "https://project-i7r19.vercel.app/api/redemet?path=mensagens/metar/SBUR&api_key=" + apiKey;
-var urlTafSbur   = "https://project-i7r19.vercel.app/api/redemet?path=mensagens/taf/SBUR&api_key=" + apiKey;
-
-// Quebra o texto do TAF em linhas para o tooltip não ficar largo demais
-function formatarTafParaTitle(tafTexto) {
-  if (!tafTexto) return "TAF indisponível no momento";
-
-  return tafTexto
-    .trim()
-    .replace(/\s+/g, " ") // normaliza espaços duplicados
-    // Quebra antes de mudanças de condição comuns no TAF
-    .replace(/\s+(BECMG|TEMPO|PROB\d{2}|FM\d{6})/g, "\n$1")
-    // Quebra depois da janela de validade (ex: 210600Z 2106/2206) para separar cabeçalho do corpo
-    .replace(/(\d{4}\/\d{4})\s+/, "$1\n");
-}
 
 $(document).ready(function () {
-  $.when(
-    $.ajax({ url: urlMetarSbur, dataType: "json" }),
-    $.ajax({ url: urlTafSbur,   dataType: "json" })
-  ).done(function (resMetar, resTaf) {
-    var dadosMetar = resMetar[0]?.data?.data || [];
-    var dadosTaf   = resTaf[0]?.data?.data || [];
+  $.ajax({
+    url: urlMetarSbur,
+    dataType: "json",
+    success: function (resMetar) {
+      var dadosMetar = resMetar?.data?.data || [];
+      var cartsburItemsList = document.getElementById("cartsburItemsList");
+      cartsburItemsList.innerHTML = "";
 
-    var tafBruto = dadosTaf.length > 0 ? dadosTaf[0].mens : "";
-    var textoTafFormatado = formatarTafParaTitle(tafBruto);
-
-    var cartsburItemsList = document.getElementById("cartsburItemsList");
-    cartsburItemsList.innerHTML = "";
-
-    dadosMetar.forEach(function (element) {
-      var li = document.createElement("li");
-      li.className = "metar_sbur";
-      li.title = textoTafFormatado;
-      li.innerHTML = "<b>" + element.mens + "</b>";
-      cartsburItemsList.appendChild(li);
-    });
-  }).fail(function () {
-    console.log("JSON FAILED for SBUR METAR/TAF");
+      dadosMetar.forEach(function (element) {
+        var li = document.createElement("li");
+        li.className = "metar_sbur";
+        li.innerHTML = "<b>" + element.mens + "</b>";
+        cartsburItemsList.appendChild(li);
+      });
+    },
+    error: function () {
+      console.log("JSON FAILED for SBUR METAR");
+    }
   });
 });
 </script>
