@@ -1,50 +1,34 @@
 /* -------------------- NOTAMS -------------------- */
 
 function buscarNotams(icaoCode) {
-    return new Promise(function (resolve, reject) {
-        var client;
+    var url =
+        "https://project-i7r19.vercel.app/rd/api/aisweb?apiKey=1505393075&apiPass=1f301b84-0a7c-11ed-9f5b-0050569ac2e1&area=notam&icaocode=" +
+        encodeURIComponent(icaoCode);
 
-        if (window.XMLHttpRequest) {
-            client = new XMLHttpRequest();
-        } else {
-            client = new ActiveXObject("Microsoft.XMLHTTP");
-        }
-
-        client.open(
-            "GET",
-            "https://aisweb.decea.mil.br/api/?apiKey=1505393075&apiPass=1f301b84-0a7c-11ed-9f5b-0050569ac2e1&area=notam&icaocode=" + icaoCode
-        );
-
-        client.responseType = "document";
-
-        client.onreadystatechange = function () {
-            if (client.readyState === 4) {
-                if (client.status === 200) {
-                    var xmlDoc = client.responseXML;
-
-                    if (!xmlDoc) {
-                        resolve([]);
-                        return;
-                    }
-
-                    var items = Array.from(xmlDoc.getElementsByTagName("item"));
-
-                    resolve(
-                        items.map(function (item) {
-                            return {
-                                item: item,
-                                origem: icaoCode.toUpperCase()
-                            };
-                        })
-                    );
-                } else {
-                    reject(new Error("Erro ao buscar NOTAMs de " + icaoCode));
-                }
+    return fetch(url)
+        .then(function (response) {
+            if (!response.ok) {
+                throw new Error("Erro ao buscar NOTAMs de " + icaoCode);
             }
-        };
+            return response.text();
+        })
+        .then(function (xmlText) {
+            var parser = new DOMParser();
+            var xmlDoc = parser.parseFromString(xmlText, "text/xml");
 
-        client.send();
-    });
+            if (!xmlDoc || xmlDoc.getElementsByTagName("parsererror").length > 0) {
+                return [];
+            }
+
+            var items = Array.from(xmlDoc.getElementsByTagName("item"));
+
+            return items.map(function (item) {
+                return {
+                    item: item,
+                    origem: icaoCode.toUpperCase()
+                };
+            });
+        });
 }
 
 function parseNotamDate(raw) {
@@ -90,10 +74,10 @@ function obterCampo(item, tag) {
 }
 
 /*
- * Cria uma assinatura do conteúdo operacional do NOTAM.
+- Cria uma assinatura do conteúdo operacional do NOTAM.
  *
- * O número <n> NÃO entra na comparação, pois SBUR e SBXU
- * podem possuir números diferentes para o mesmo NOTAM.
+- O número <n> NÃO entra na comparação, pois SBUR e SBXU
+- podem possuir números diferentes para o mesmo NOTAM.
  */
 function criarAssinaturaNotam(item) {
     return [
@@ -253,9 +237,9 @@ Promise.all([
         var notamsSBXU = resultados[1];
 
         /*
-         * Cria um conjunto com as assinaturas dos NOTAMs SBUR.
-         * Assim podemos eliminar os SBXU que tenham o mesmo
-         * conteúdo operacional.
+- Cria um conjunto com as assinaturas dos NOTAMs SBUR.
+- Assim podemos eliminar os SBXU que tenham o mesmo
+- conteúdo operacional.
          */
         var assinaturasSBUR = new Set(
             notamsSBUR.map(function (notam) {
@@ -264,8 +248,8 @@ Promise.all([
         );
 
         /*
-         * Mantém apenas os NOTAMs SBXU que NÃO possuem
-         * equivalente em SBUR.
+- Mantém apenas os NOTAMs SBXU que NÃO possuem
+- equivalente em SBUR.
          */
         var notamsSBXUFiltrados = notamsSBXU.filter(function (notam) {
             var assinatura = criarAssinaturaNotam(notam.item);
@@ -274,13 +258,13 @@ Promise.all([
         });
 
         /*
-         * Junta SBUR + SBXU não duplicados.
+- Junta SBUR + SBXU não duplicados.
          */
         var notams = notamsSBUR.concat(notamsSBXUFiltrados);
 
         /*
-         * Ordena do mais novo para o mais antigo
-         * usando a data do campo <b>.
+- Ordena do mais novo para o mais antigo
+- usando a data do campo <b>.
          */
         notams.sort(function (a, b) {
             return (
@@ -358,7 +342,7 @@ Promise.all([
             tableString += "</td></tr>";
 
             /*
-             * Identificação exclusiva dos NOTAMs da TMA.
+- Identificação exclusiva dos NOTAMs da TMA.
              */
             if (origem === "SBXU") {
                 tableString +=
@@ -388,30 +372,26 @@ Promise.all([
 
 /* -------------------- SUPLEMENTOS -------------------- */
 
-var clientSup;
+var urlSup =
+    "https://project-i7r19.vercel.app/rd/api/aisweb?apiKey=1505393075&apiPass=1f301b84-0a7c-11ed-9f5b-0050569ac2e1&area=suplementos&icaocode=sbur";
 
-if (window.XMLHttpRequest) {
-    clientSup = new XMLHttpRequest();
-} else {
-    clientSup = new ActiveXObject("Microsoft.XMLHTTP");
-}
+fetch(urlSup)
+    .then(function (response) {
+        if (!response.ok) {
+            throw new Error("Erro ao buscar suplementos de SBUR");
+        }
+        return response.text();
+    })
+    .then(function (xmlText) {
+        var parser = new DOMParser();
+        var xmlDoc = parser.parseFromString(xmlText, "text/xml");
 
-clientSup.open(
-    "GET",
-    "https://aisweb.decea.mil.br/api/?apiKey=1505393075&apiPass=1f301b84-0a7c-11ed-9f5b-0050569ac2e1&area=suplementos&icaocode=sbur"
-);
-
-clientSup.responseType = "document";
-
-clientSup.onreadystatechange = function () {
-    if (clientSup.readyState === 4 && clientSup.status === 200) {
-        var xmlDoc = clientSup.responseXML;
-
-        if (!xmlDoc) return;
+        if (!xmlDoc || xmlDoc.getElementsByTagName("parsererror").length > 0) return;
 
         var suplementos = xmlDoc.getElementsByTagName("item");
 
         var containerSup = document.getElementById("api_sup");
+        if (!containerSup) return;
 
         var tableSup = "<table width='100%'>";
 
@@ -501,7 +481,7 @@ clientSup.onreadystatechange = function () {
         tableSup += "</table>";
 
         containerSup.innerHTML = tableSup;
-    }
-};
-
-clientSup.send();
+    })
+    .catch(function (erro) {
+        console.error("Erro ao buscar suplementos:", erro);
+    });
