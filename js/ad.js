@@ -1,4 +1,4 @@
-﻿window.map = null;
+window.map = null;
 
 let fixes = [];
 let fixesLoaded = false;
@@ -136,7 +136,7 @@ async function fetchAeroportoInfo() {
     if (icaoCode.length === 4) {
 
         const metarUrl =
-            `https://api-redemet.decea.mil.br/mensagens/metar/${icaoCode}?api_key=welgZua24vqAod3zlxzJ9DfBz57evfVQore1f7aL`;
+            `https://project-i7r19.vercel.app/api/redemet?path=${encodeURIComponent(`mensagens/metar/${icaoCode}`)}&api_key=welgZua24vqAod3zlxzJ9DfBz57evfVQore1f7aL`;
 
         let metarIcao = "";
 
@@ -154,7 +154,7 @@ async function fetchAeroportoInfo() {
         }
 
         const apiUrl =
-            `https://aisweb.decea.mil.br/api/?apiKey=1505393075&apiPass=1f301b84-0a7c-11ed-9f5b-0050569ac2e1&area=rotaer&icaoCode=${icaoCode}`;
+            `https://project-i7r19.vercel.app/api/aisweb?apiKey=1505393075&apiPass=1f301b84-0a7c-11ed-9f5b-0050569ac2e1&area=rotaer&icaoCode=${encodeURIComponent(icaoCode)}`;
 
         try {
 
