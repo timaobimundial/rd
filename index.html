@@ -424,7 +424,7 @@ document.addEventListener('DOMContentLoaded', verificarPeriodoSBUL);
 </div>
 
 <div class="atualizar">
-<button class="button_refresh" onclick="location.reload(true);" title="Caso negativo, tentar CTRL+F5">ATUALIZAR &#8635;</button>
+<button class="button_refresh" onclick="if (typeof window.atualizarRadar === 'function') { window.atualizarRadar(); }" title="Atualiza apenas o radar">ATUALIZAR &#8635;</button>
 <spam style="font-size: 0.75em;">(CTRL+F5)</spam>
 </div>
 
