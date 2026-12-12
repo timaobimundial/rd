@@ -2,7 +2,7 @@
 
 function buscarNotams(icaoCode) {
     var url =
-        "https://project-i7r19.vercel.app/rd/api/aisweb?apiKey=1505393075&apiPass=1f301b84-0a7c-11ed-9f5b-0050569ac2e1&area=notam&icaocode=" +
+        "https://project-i7r19.vercel.app/api/aisweb?apiKey=1505393075&apiPass=1f301b84-0a7c-11ed-9f5b-0050569ac2e1&area=notam&icaocode=" +
         encodeURIComponent(icaoCode);
 
     return fetch(url)
@@ -373,7 +373,7 @@ Promise.all([
 /* -------------------- SUPLEMENTOS -------------------- */
 
 var urlSup =
-    "https://project-i7r19.vercel.app/rd/api/aisweb?apiKey=1505393075&apiPass=1f301b84-0a7c-11ed-9f5b-0050569ac2e1&area=suplementos&icaocode=sbur";
+    "https://project-i7r19.vercel.app/api/aisweb?apiKey=1505393075&apiPass=1f301b84-0a7c-11ed-9f5b-0050569ac2e1&area=suplementos&icaocode=sbur";
 
 fetch(urlSup)
     .then(function (response) {
