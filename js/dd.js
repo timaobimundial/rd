@@ -1,5 +1,5 @@
-﻿        async function consultarAPI() {
-            const url = 'https://aisweb.decea.mil.br/api/?apiKey=1505393075&apiPass=1f301b84-0a7c-11ed-9f5b-0050569ac2e1&area=cartas&icaoCode=sbur';
+async function consultarAPI() {
+            const url = 'https://project-i7r19.vercel.app/api/aisweb?apiKey=1505393075&apiPass=1f301b84-0a7c-11ed-9f5b-0050569ac2e1&area=cartas&icaoCode=sbur';
 
             try {
                 const response = await fetch(url);
@@ -40,8 +40,8 @@
                     });
 
                     // Adicionar os dois novos links ao final
-                    await adicionarNovoLink("https://aisweb.decea.mil.br/api/?apiKey=1505393075&apiPass=1f301b84-0a7c-11ed-9f5b-0050569ac2e1&area=cartas&especie=rota&name=l5");
-                    await adicionarNovoLink("https://aisweb.decea.mil.br/api/?apiKey=1505393075&apiPass=1f301b84-0a7c-11ed-9f5b-0050569ac2e1&area=cartas&especie=rota&name=h5");
+                    await adicionarNovoLink("https://project-i7r19.vercel.app/api/aisweb?apiKey=1505393075&apiPass=1f301b84-0a7c-11ed-9f5b-0050569ac2e1&area=cartas&especie=rota&name=l5");
+                    await adicionarNovoLink("https://project-i7r19.vercel.app/api/aisweb?apiKey=1505393075&apiPass=1f301b84-0a7c-11ed-9f5b-0050569ac2e1&area=cartas&especie=rota&name=h5");
 
                 } else {
                     console.error("Nome ou link não encontrado.");
