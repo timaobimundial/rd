@@ -597,6 +597,8 @@ async function buscarAeronavesProximas() {
     }
 }
 
+window.atualizarRadar = buscarAeronavesProximas;
+
 document.addEventListener('DOMContentLoaded', buscarAeronavesProximas);
 
 // =========================================================
@@ -681,7 +683,7 @@ async function processarComandoEstimado(aircraft, comando) {
             }
         } else if (termo.length === 4) {
             try {
-                const apiUrl = `https://aisweb.decea.mil.br/api/?apiKey=1505393075&apiPass=1f301b84-0a7c-11ed-9f5b-0050569ac2e1&area=rotaer&icaoCode=${termo}`;
+                const apiUrl = `https://project-i7r19.vercel.app/api/aisweb?apiKey=1505393075&apiPass=1f301b84-0a7c-11ed-9f5b-0050569ac2e1&area=rotaer&icaoCode=${encodeURIComponent(termo)}`;
                 const response = await fetch(apiUrl);
                 const xmlText = await response.text();
                 
