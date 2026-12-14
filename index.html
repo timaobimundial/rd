@@ -432,26 +432,72 @@ document.addEventListener('DOMContentLoaded', verificarPeriodoSBUL);
         const API_KEY_REDEMET = "welgZua24vqAod3zlxzJ9DfBz57evfVQore1f7aL";
         const BASE_REDEMET = "https://project-i7r19.vercel.app/api/redemet";
 
+        const ICAOS_DESTAQUE = ["SBAX", "SBRP", "SBUL"];
+        const ICAOS_RESTANTES = [
+            "SBCF", "SBBH", "SBBR", "SBKP", "SBSP", "SBGR",
+            "SBJH", "SBSR", "SBJD", "SBMT", "SBIT", "SBGO",
+            "SBNV", "SIMK", "SNDV", "SNPD", "SWLC"
+        ];
+        const TODOS_ICAOS_METAR = ["SBUR"].concat(ICAOS_DESTAQUE, ICAOS_RESTANTES);
+
+        function extrairIcao(msgTexto) {
+            if (!msgTexto || typeof msgTexto !== "string") return "";
+            const match = msgTexto.match(/\b(SB[A-Z0-9]{2}|S[A-Z0-9]{3})\b/);
+            return match ? match[1].toUpperCase() : "";
+        }
+
+        function renderListaPorOrdem(ulElement, itens, ordemIcaos, usarClasseMetarSbur) {
+            if (!ulElement) return;
+            ulElement.innerHTML = "";
+
+            ordemIcaos.forEach(function (icao) {
+                itens
+                    .filter(function (el) {
+                        const icaoItem = (el.id_localidade || el.localidade || extrairIcao(el.mens) || "").toUpperCase();
+                        return icaoItem === icao;
+                    })
+                    .forEach(function (el) {
+                        const li = document.createElement("li");
+                        if (usarClasseMetarSbur) {
+                            li.className = "metar_sbur";
+                        }
+                        li.innerHTML = "<b>" + el.mens + "</b>";
+                        ulElement.appendChild(li);
+                    });
+            });
+        }
+
         window.atualizarClima = function () {
-            // 1. METAR SBUR
+            // 1. Chamada única para todos os METARs/SPECIs na sequência definida
             $.ajax({
-                url: BASE_REDEMET + "?path=mensagens/metar/SBUR&api_key=" + API_KEY_REDEMET,
+                url: BASE_REDEMET + "?path=mensagens/metar/" + TODOS_ICAOS_METAR.join(",") + "&api_key=" + API_KEY_REDEMET,
                 dataType: "json",
                 success: function (resMetar) {
-                    var dadosMetar = resMetar?.data?.data || [];
-                    var cartsburItemsList = document.getElementById("cartsburItemsList");
-                    if (!cartsburItemsList) return;
-                    cartsburItemsList.innerHTML = "";
+                    const dados = resMetar?.data?.data || [];
 
-                    dadosMetar.forEach(function (element) {
-                        var li = document.createElement("li");
-                        li.className = "metar_sbur";
-                        li.innerHTML = "<b>" + element.mens + "</b>";
-                        cartsburItemsList.appendChild(li);
-                    });
+                    renderListaPorOrdem(
+                        document.getElementById("cartsburItemsList"),
+                        dados,
+                        ["SBUR"],
+                        true
+                    );
+
+                    renderListaPorOrdem(
+                        document.getElementById("cartDestaqueList"),
+                        dados,
+                        ICAOS_DESTAQUE,
+                        false
+                    );
+
+                    renderListaPorOrdem(
+                        document.getElementById("cartRestantesList"),
+                        dados,
+                        ICAOS_RESTANTES,
+                        false
+                    );
                 },
                 error: function () {
-                    console.log("JSON FAILED for SBUR METAR");
+                    console.log("JSON FAILED for METAR batch");
                 }
             });
 
@@ -474,40 +520,6 @@ document.addEventListener('DOMContentLoaded', verificarPeriodoSBUL);
                 error: function () {
                     const el = document.querySelector(".adwrng");
                     if (el) el.style.display = "none";
-                }
-            });
-
-            // 3. METARs destaque (SBAX, SBRP, SBUL)
-            $.ajax({
-                url: BASE_REDEMET + "?path=mensagens/metar/SBAX,SBRP,SBUL&api_key=" + API_KEY_REDEMET,
-                dataType: "json",
-                success: function (results) {
-                    var cartDestaqueList = document.getElementById("cartDestaqueList");
-                    if (!cartDestaqueList) return;
-                    cartDestaqueList.innerHTML = "";
-                    (results?.data?.data || []).forEach(function (element) {
-                        cartDestaqueList.insertAdjacentHTML("beforeend", "<li><b>" + element.mens + "</b></li>");
-                    });
-                },
-                error: function () {
-                    console.log("JSON FAILED for destaque");
-                }
-            });
-
-            // 4. METARs restantes
-            $.ajax({
-                url: BASE_REDEMET + "?path=mensagens/metar/SBCF,SBBH,SBBR,SBKP,SBSP,SBGR,SBJH,SBSR,SBJD,SBMT,SBIT,SBGO,SBNV,SIMK,SNDV,SNPD,SWLC&api_key=" + API_KEY_REDEMET,
-                dataType: "json",
-                success: function (results) {
-                    var cartRestantesList = document.getElementById("cartRestantesList");
-                    if (!cartRestantesList) return;
-                    cartRestantesList.innerHTML = "";
-                    (results?.data?.data || []).forEach(function (element) {
-                        cartRestantesList.insertAdjacentHTML("beforeend", "<li><b>" + element.mens + "</b></li>");
-                    });
-                },
-                error: function () {
-                    console.log("JSON FAILED for restantes");
                 }
             });
         };
