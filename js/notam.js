@@ -225,7 +225,6 @@ function processarTextoNotam(texto, geo, notamNum) {
     return texto;
 }
 
-
 /* -------------------- BUSCA SBUR + SBXU -------------------- */
 
 Promise.all([
@@ -274,6 +273,7 @@ Promise.all([
         });
 
         var container = document.getElementById("api_nt");
+        if (!container) return;
 
         var tableString = "<table width='100%'>";
 
