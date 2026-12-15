@@ -534,11 +534,50 @@ document.addEventListener('DOMContentLoaded', verificarPeriodoSBUL);
       (function () {
         const TEMPO_INDEX_MS = 180000; // 180s para a página normal
         const TEMPO_MAPA_MS = 120000;  // 120s quando o mapa estiver ativo
-        
+
         let timerRefresh = null;
         let mapaJaGatilhado = false;
 
+        function resetarMapaComoF5() {
+          if (typeof window.limparMapaCompleto === 'function') {
+            window.limparMapaCompleto();
+          }
+          if (typeof limparEstimadosAtuais === 'function') {
+            limparEstimadosAtuais();
+          }
+
+          if (window.aircraftMap) {
+            window.aircraftMap.remove();
+            window.aircraftMap = null;
+          }
+          if (window.map) {
+            window.map.remove();
+            window.map = null;
+          }
+
+          const mapEl = document.getElementById('map');
+          if (mapEl) {
+            mapEl.style.display = 'none';
+          }
+
+          const icaoEl = document.getElementById('icaoCode');
+          if (icaoEl) {
+            icaoEl.value = '';
+          }
+
+          const resultEl = document.getElementById('result');
+          if (resultEl) {
+            resultEl.innerHTML = '';
+            resultEl.style.display = 'none';
+          }
+
+          mapaJaGatilhado = false;
+        }
+
         function executarAtualizacaoModular() {
+          // Limpa qualquer mapa aberto e reseta o estado antes de atualizar
+          resetarMapaComoF5();
+
           // 1. Radar (bc.js)
           if (typeof window.atualizarRadar === 'function') {
             window.atualizarRadar();
