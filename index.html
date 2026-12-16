@@ -479,8 +479,9 @@ document.addEventListener('DOMContentLoaded', verificarPeriodoSBUL);
 
             // 1. Chamada única para todos os METARs/SPECIs na sequência definida
             $.ajax({
-                url: BASE_REDEMET + "?path=mensagens/metar/" + TODOS_ICAOS_METAR.join(",") + "&api_key=" + API_KEY_REDEMET,
+                url: BASE_REDEMET + "?path=mensagens/metar/" + TODOS_ICAOS_METAR.join(",") + "&api_key=" + API_KEY_REDEMET + "&_t=" + agoraMs,
                 dataType: "json",
+                cache: false,
                 success: function (resMetar) {
                     const dados = resMetar?.data?.data || [];
 
@@ -512,8 +513,9 @@ document.addEventListener('DOMContentLoaded', verificarPeriodoSBUL);
 
             // 2. Aviso de aeródromo SBUR (AD WRNG)
             $.ajax({
-                url: BASE_REDEMET + "?path=mensagens/aviso/SBUR&api_key=" + API_KEY_REDEMET,
+                url: BASE_REDEMET + "?path=mensagens/aviso/SBUR&api_key=" + API_KEY_REDEMET + "&_t=" + agoraMs,
                 dataType: "json",
+                cache: false,
                 success: function (results) {
                     const el = document.querySelector(".adwrng");
                     if (!el) return;
