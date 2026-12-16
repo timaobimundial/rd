@@ -40,6 +40,22 @@ window.linhasRumo = [];
 window.estimadosMarkers = []; // Armazena marcadores dos estimados
 window.aeronaveClicada = null;
 
+function limparTextoCarregamento() {
+    if (!mensagemCarregamento) return;
+    Array.from(mensagemCarregamento.childNodes).forEach(node => {
+        if (node !== imagemCarregamento) {
+            mensagemCarregamento.removeChild(node);
+        }
+    });
+}
+
+function definirTextoCarregamento(texto) {
+    limparTextoCarregamento();
+    if (texto) {
+        mensagemCarregamento.appendChild(document.createTextNode(texto));
+    }
+}
+
 function atualizarTitleRelativo(aircraftAlvo, planeMarker) {
     const el = planeMarker.getElement();
     const img = el ? el.querySelector('img') : null;
@@ -364,11 +380,12 @@ planeMarker.bindTooltip(
 
 async function buscarAeronavesProximas() {
     limparMapaCompleto();
+    limparTextoCarregamento();
 
     const sburLongitude = sbur[0];
     const sburLatitude = sbur[1];
 
-    imagemCarregamento.style.display = 'block';
+    if (imagemCarregamento) imagemCarregamento.style.display = 'block';
 
     try {
         let ac = [];
@@ -392,11 +409,13 @@ async function buscarAeronavesProximas() {
         }
 
         if (!ac.length) {
-            mensagemCarregamento.textContent = 'NIL';
-            imagemCarregamento.style.display = 'none';
+            definirTextoCarregamento('NIL');
+            if (imagemCarregamento) imagemCarregamento.style.display = 'none';
             resultadoTable.style.display = 'none';
             return;
         }
+
+        limparTextoCarregamento();
 
         const aircraftData = [];
 
@@ -575,7 +594,7 @@ async function buscarAeronavesProximas() {
             : 'Radial e distância';
 
         resultadoTable.style.display = 'table';
-        imagemCarregamento.style.display = 'none';
+        if (imagemCarregamento) imagemCarregamento.style.display = 'none';
 
         // GATILHO DO BOTÃO DE FECHAR (X)
         setTimeout(() => {
@@ -592,8 +611,8 @@ async function buscarAeronavesProximas() {
 
     } catch (err) {
         console.error(err);
-        mensagemCarregamento.textContent = 'Erro';
-        imagemCarregamento.style.display = 'none';
+        definirTextoCarregamento('Erro');
+        if (imagemCarregamento) imagemCarregamento.style.display = 'none';
     }
 }
 
