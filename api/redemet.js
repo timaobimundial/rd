@@ -14,6 +14,10 @@ export default async function handler(req, res) {
             ? `https://api-redemet.decea.mil.br/${cleanPath}?${queryString}`
             : `https://api-redemet.decea.mil.br/${cleanPath}`;
 
+        const agora = new Date();
+        const minuto = agora.getUTCMinutes();
+        const naViradaDaHora = minuto >= 57 || minuto <= 2;
+
         const response = await fetch(targetUrl, {
             headers: {
                 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
@@ -27,7 +31,11 @@ export default async function handler(req, res) {
         res.setHeader('Content-Type', response.headers.get('content-type') || 'application/json; charset=utf-8');
 
         if (response.ok) {
-            res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
+            if (naViradaDaHora) {
+                res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+            } else {
+                res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
+            }
         } else {
             res.setHeader('Cache-Control', 'no-store');
         }
