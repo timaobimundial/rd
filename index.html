@@ -440,6 +440,8 @@ document.addEventListener('DOMContentLoaded', verificarPeriodoSBUL);
         ];
         const TODOS_ICAOS_METAR = ["SBUR"].concat(ICAOS_DESTAQUE, ICAOS_RESTANTES);
 
+        let ultimaAtualizacaoClima = 0;
+
         function extrairIcao(msgTexto) {
             if (!msgTexto || typeof msgTexto !== "string") return "";
             const match = msgTexto.match(/\b(SB[A-Z0-9]{2}|S[A-Z0-9]{3})\b/);
@@ -467,7 +469,14 @@ document.addEventListener('DOMContentLoaded', verificarPeriodoSBUL);
             });
         }
 
-        window.atualizarClima = function () {
+        window.atualizarClima = function (forcar) {
+            const agoraMs = Date.now();
+            // Evita chamadas duplicadas em menos de 15s (exceto quando forçado)
+            if (!forcar && ultimaAtualizacaoClima && (agoraMs - ultimaAtualizacaoClima) < 15000) {
+                return;
+            }
+            ultimaAtualizacaoClima = agoraMs;
+
             // 1. Chamada única para todos os METARs/SPECIs na sequência definida
             $.ajax({
                 url: BASE_REDEMET + "?path=mensagens/metar/" + TODOS_ICAOS_METAR.join(",") + "&api_key=" + API_KEY_REDEMET,
@@ -524,8 +533,16 @@ document.addEventListener('DOMContentLoaded', verificarPeriodoSBUL);
             });
         };
 
+        // Na virada da hora (minuto UTC >= 57 ou <= 2), checa o clima a cada 30s sem mexer no mapa/radar
+        setInterval(function () {
+            const minutoUtc = new Date().getUTCMinutes();
+            if (minutoUtc >= 57 || minutoUtc <= 2) {
+                window.atualizarClima(false);
+            }
+        }, 30000);
+
         $(document).ready(function () {
-            window.atualizarClima();
+            window.atualizarClima(true);
         });
     })();
     </script>
@@ -585,7 +602,7 @@ document.addEventListener('DOMContentLoaded', verificarPeriodoSBUL);
 
           // 2. METAR + Aviso de aeródromo
           if (typeof window.atualizarClima === 'function') {
-            window.atualizarClima();
+            window.atualizarClima(false);
           }
 
           // Reagenda o próximo ciclo sem recarregar a página inteira
