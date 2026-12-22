@@ -103,16 +103,22 @@ document.addEventListener('DOMContentLoaded', verificarPeriodoSBUL);
 
 <script>
   // -------------------- SBUR --------------------
+  const SBUR_DATA_FINAL = new Date(Date.UTC(2027, 0, 30, 8, 0));
+  let timerInicioSBUR = null;
+  let timerFimSBUR = null;
+
   function verificarPeriodoSBUR() {
     const agora = new Date();
     const hora = agora.getUTCHours().toString().padStart(2, '0');
     const minuto = agora.getUTCMinutes().toString().padStart(2, '0');
     const horaAtual = hora + minuto;
 
+    const el = document.getElementById('aviso_ur');
+    if (!el) return;
+
     // Data limite: 30/01/2027 08:00 UTC
-    const dataFinal = new Date(Date.UTC(2027, 00, 30, 8, 0));
-    if (agora.getTime() >= dataFinal.getTime()) {
-      document.getElementById('aviso_ur').innerHTML = '';
+    if (agora.getTime() >= SBUR_DATA_FINAL.getTime()) {
+      el.innerHTML = '';
       return;
     }
 
@@ -142,10 +148,51 @@ document.addEventListener('DOMContentLoaded', verificarPeriodoSBUL);
     }
 
     resultado += `<span class="periodo ${ativo ? 'ativo' : 'inativo'}">${periodoStr}</span> `;
-    document.getElementById('aviso_ur').innerHTML = resultado.trim();
+    el.innerHTML = resultado.trim();
   }
 
-  document.addEventListener('DOMContentLoaded', verificarPeriodoSBUR);
+  function proximoHorarioUTC(horaUTC, minutoUTC) {
+    const agora = new Date();
+    const alvo = new Date(Date.UTC(
+      agora.getUTCFullYear(),
+      agora.getUTCMonth(),
+      agora.getUTCDate(),
+      horaUTC,
+      minutoUTC,
+      1, // +1s para garantir que já entrou no minuto alvo
+      0
+    ));
+    if (alvo.getTime() <= agora.getTime()) {
+      alvo.setUTCDate(alvo.getUTCDate() + 1);
+    }
+    return alvo;
+  }
+
+  function agendarGatilhosSBUR() {
+    clearTimeout(timerInicioSBUR);
+    clearTimeout(timerFimSBUR);
+
+    const agoraMs = Date.now();
+    if (agoraMs >= SBUR_DATA_FINAL.getTime()) return;
+
+    const proxInicio = proximoHorarioUTC(23, 45);
+    const proxFim = proximoHorarioUTC(8, 0);
+
+    timerInicioSBUR = setTimeout(function () {
+      verificarPeriodoSBUR();
+      agendarGatilhosSBUR();
+    }, proxInicio.getTime() - agoraMs);
+
+    timerFimSBUR = setTimeout(function () {
+      verificarPeriodoSBUR();
+      agendarGatilhosSBUR();
+    }, proxFim.getTime() - agoraMs);
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    verificarPeriodoSBUR();
+    agendarGatilhosSBUR();
+  });
 </script>
 
 <body>
